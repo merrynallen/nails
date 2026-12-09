@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Your dream nails</title>
+<meta name="claude:search" content="A pre-appointment nail art questionnaire that clients fill in on their phone. They pick a nail length and shape from illustrated cards, choose an artwork level from none to statement, add inspiration photos and links, and send their answers by email, then see a sectioned appointment brief with prep notes and questions to confirm. Styled in black, white and grey with turquoise accents, like a salon consultation card.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Jost:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, polished salon consultation — friendly, never fussy.
+   IDEA: the paper consultation card a nail artist hands you before a set.
+   PICTURE: every length/shape/tier choice is a drawn nail.
+   COLOUR and TYPE: black, white and greys with a turquoise #0fa596 accent; Cormorant Garamond + Jost, matching the Lovable app.
+   LAYOUT: one calm column, numbered by section names, sticky send bar on phones. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#111);--ink:light-dark(#111,#f2f2f2);--soft:light-dark(#666,#a8a8a8);--acc:light-dark(#0fa596,#3fd6c6);--sel:light-dark(#e9f7f5,#1d302e);--card:light-dark(#fff,#1b1b1b);--line:light-dark(#dcdcdc,#383838);--nail:light-dark(#8fdcd3,#5fd6c9);--skin:light-dark(#f4e3dc,#4a3d39);--pill:light-dark(#f0f0f0,#262626)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Jost,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Cormorant Garamond",Georgia,serif;font-weight:500;line-height:1.05;text-wrap:balance;margin:0}
+.wrap{max-width:720px;margin:0 auto;padding:0 max(5vw,16px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{background:#0d0d0d;color:#fff;padding:clamp(28px,5vw,48px) 0 clamp(26px,4vw,40px);border-bottom:4px solid var(--acc)}
+.hero .wrap{display:grid;gap:18px}
+.hero h1{font-size:clamp(38px,7vw,50px)}
+.hero p{margin:0;max-width:52ch;color:#c4c4c4}
+</style>
+<header class="hero">
+  <div class="wrap">
+    <h1>Your dream nails</h1>
+    <p>A few questions before your appointment so your set is planned and ready when you sit down. It takes about five minutes, and photos are very welcome.</p>
+  </div>
+</header>
+
+<style>
+form{padding:8px 0 120px}
+.sec{margin:16px 0;padding:clamp(20px,4vw,28px);border:1.5px solid var(--line);border-radius:30px;background:var(--card)}
+.q{margin:0 0 4px;color:var(--acc);font-size:13px;letter-spacing:.22em;text-transform:uppercase}
+.sec h2{font-size:clamp(32px,6vw,38px);margin-bottom:4px}
+.sec>p.h{margin:0 0 18px;color:var(--soft)}
+label.f{display:block;font-weight:400;margin:14px 0 6px}
+.opt{font-weight:400;color:var(--soft);font-size:14px}
+input[type=text],input[type=email],input[type=tel],input[type=date],input[type=url],textarea,select{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:999px;padding:10px 18px;min-height:48px}
+textarea{min-height:96px;resize:vertical;border-radius:24px!important}
+input:focus-visible,textarea:focus-visible,select:focus-visible,.choice input:focus-visible+.c,button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:0 16px}
+.grid{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(min(100%,120px),1fr))}
+.grid.sh{grid-template-columns:repeat(auto-fill,minmax(90px,1fr))}
+.grid.t{grid-template-columns:1fr}
+.choice{position:relative;display:block;cursor:pointer}
+.choice input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.c{display:grid;justify-items:center;text-align:center;gap:4px;height:100%;padding:10px 6px;border:2px solid transparent;border-radius:22px;background:var(--pill);transition:border-color .15s,transform .15s,background .15s}
+.c svg{width:50px;height:76px}
+.c b{font-size:15px;font-weight:500}.c small{color:var(--soft);font-size:13px;line-height:1.35}
+.choice:hover .c{border-color:var(--acc)}
+.choice input:checked+.c{border-color:var(--acc);background:var(--sel);transform:translateY(-2px)}
+.choice input:checked+.c b::after{content:" ✓";color:var(--acc)}
+.t .c{justify-items:start;text-align:start;gap:4px;padding:16px 20px}
+.t .c b{font:500 24px/1.1 "Cormorant Garamond",Georgia,serif}
+.t .c span.d{font-size:15px}
+.t .c small{font-size:13px}
+.grid.pill{display:flex;flex-wrap:wrap;gap:8px}
+.pill .c{padding:9px 16px;min-height:44px;align-content:center;border-radius:999px}
+.pill .c b{font-weight:400}
+.err{display:none;color:light-dark(#c62828,#ff8a80);font-weight:700;font-size:14px;margin-top:8px}
+.bad .err{display:block}
+.hp{position:absolute;left:-9999px}
+</style>
+<form id="f" class="wrap" method="POST" action="https://formsubmit.co/merryn.allen@gmail.com" enctype="multipart/form-data" novalidate>
+  <input type="hidden" name="_subject" id="subj" value="New nail intake">
+  <input type="hidden" name="_template" value="table">
+  <input type="hidden" name="_replyto" id="rto" value="">
+  <div id="brief"></div>
+  <input type="hidden" name="_next" id="next" value="">
+  <input type="text" name="_honey" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+
+  <section class="sec" id="about">
+    <p class="q">Question 1</p>
+    <h2>About you</h2>
+    <p class="h">So I know who's coming and how to reach you.</p>
+    <div class="two">
+      <div data-req><label class="f" for="name">Your name</label><input type="text" id="name" name="Name" autocomplete="name" required><div class="err">Please add your name.</div></div>
+      <div data-req><label class="f" for="email">Email</label><input type="email" id="email" name="email" autocomplete="email" required><div class="err">Please add a valid email.</div></div>
+      <div><label class="f" for="phone">Phone <span class="opt">optional</span></label><input type="tel" id="phone" name="Phone" autocomplete="tel"></div>
+      <div><label class="f" for="date">Appointment date <span class="opt">optional</span></label><input type="date" id="date" name="Appointment date"></div>
+    </div>
+  </section>
+
+  <section class="sec" id="service">
+    <p class="q">Question 2</p>
+    <h2>Service</h2>
+    <p class="h">Pick everything that applies.</p>
+    <div class="grid pill" id="svc"></div>
+  </section>
+
+  <section class="sec" id="length" data-req data-radio="Length">
+    <p class="q">Question 3</p>
+    <h2>Length</h2>
+    <p class="h">How long would you like your nails? The dotted line shows where your fingertip ends.</p>
+    <div class="grid" id="len"></div>
+    <div class="err">Please pick a length.</div>
+  </section>
+
+  <section class="sec" id="shape" data-req data-radio="Shape">
+    <p class="q">Question 4</p>
+    <h2>Shape</h2>
+    <p class="h">Pick the tip shape you love most.</p>
+    <div class="grid sh" id="shp"></div>
+    <div class="err">Please pick a shape.</div>
+  </section>
+
+  <section class="sec" id="colour">
+    <p class="q">Question 5</p>
+    <h2>Colour &amp; finish</h2>
+    <label class="f" for="cols">Colours you have in mind</label>
+    <input type="text" id="cols" name="Preferred colours">
+    <label class="f">Finish (pick any)</label>
+    <div class="grid pill" id="fin"></div>
+    <input type="hidden" name="Finish" id="finv">
+    <label class="f" for="avoid">Colours or styles you do NOT want</label>
+    <input type="text" id="avoid" name="Avoid">
+  </section>
+
+  <section class="sec" id="art" data-req data-radio="Artwork level">
+    <p class="q">Question 6</p>
+    <h2>Artwork level</h2>
+    <p class="h">Choose the level that best matches the design you want. If you're bringing inspo, we'll confirm the level together before we start.</p>
+    <div class="grid t" id="tier"></div>
+    <div class="err">Please pick an artwork level.</div>
+  </section>
+
+  <style>
+  .drop{display:grid;place-items:center;text-align:center;gap:6px;padding:20px 16px;border:2px dashed var(--line);border-radius:28px;background:var(--card);cursor:pointer;color:var(--soft)}
+  .drop b{color:var(--ink)}.drop.on{border-color:var(--acc);background:var(--sel)}
+  .thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px;margin-top:12px}
+  .th{position:relative;aspect-ratio:1;border-radius:18px;overflow:hidden;background:var(--sel)}
+  .th img{width:100%;height:100%;object-fit:cover;display:block}
+  .th button{position:absolute;top:4px;right:4px;width:32px;height:32px;border-radius:50%;border:0;background:rgba(30,10,14,.75);color:#fff;font-size:18px;cursor:pointer}
+  .note{font-size:14px;color:var(--soft);margin:8px 0 0}
+  </style>
+  <section class="sec" id="inspo">
+    <p class="q">Question 7</p>
+    <h2>Inspiration</h2>
+    <p class="h">Share photos and links to designs you love (Pinterest, Instagram, TikTok…).</p>
+    <label class="f" id="plabel">Photos (0/10) — add as many as you like, up to 10</label>
+    <label class="drop" id="drop" for="pick"><b>+ Add photos</b></label>
+    <input type="file" id="pick" accept="image/*" multiple hidden>
+    <div id="files" hidden></div>
+    <div class="thumbs" id="thumbs"></div>
+    <p class="note" id="pnote"></p>
+    <label class="f" for="links">Links <span class="opt">one per line — Pinterest, Instagram, TikTok</span></label>
+    <textarea id="links" name="Inspiration links" placeholder="https://pin.it/…"></textarea>
+    <label class="f">How closely should I follow your inspo?</label>
+    <div class="grid pill" id="close"></div>
+  </section>
+
+  <section class="sec" id="else">
+    <p class="q">Question 8</p>
+    <h2>Anything else</h2>
+    <p class="h">Colours, allergies, the occasion, or anything I should know.</p>
+    <label class="f" for="allergy">Allergies or sensitivities <span class="opt">e.g. acrylates, gel, latex — leave blank if none</span></label>
+    <input type="text" id="allergy" name="Allergies">
+    <label class="f" for="occ">Occasion <span class="opt">optional</span></label>
+    <input type="text" id="occ" name="Occasion" placeholder="e.g. wedding, holiday, everyday">
+    <label class="f" for="notes">Notes <span class="opt">optional</span></label>
+    <textarea id="notes" name="Notes"></textarea>
+  </section>
+
+  <style>
+  .send{position:sticky;bottom:0;margin-top:28px;padding:14px 0 calc(14px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 30%)}
+  .send button{width:100%;min-height:50px;border:0;border-radius:999px;background:var(--ink);color:var(--bg);font:500 16px Jost,sans-serif;cursor:pointer;box-shadow:0 8px 20px -10px rgba(0,0,0,.5)}
+  .send button:disabled{opacity:.6}
+  .send p{margin:8px 0 0;text-align:center;font-size:13px;color:var(--soft)}
+  .done{display:none;padding:56px 0 90px}
+  .done>h2{font-size:clamp(44px,9vw,60px);text-align:center;margin-bottom:12px}
+  .done>p{text-align:center;color:var(--soft);font-size:18px;margin:0 auto 36px;max-width:34ch}
+  .brief{border:1.5px solid var(--line);border-radius:28px;padding:clamp(22px,5vw,40px);background:var(--card)}
+  .brief h3{font:500 clamp(34px,7vw,42px)/1.1 "Cormorant Garamond",Georgia,serif;margin:0 0 22px}
+  .brief h4{font-weight:500;font-size:17px;margin:22px 0 4px}
+  .brief h4.warn{color:light-dark(#c62828,#ff8a80)}
+  .brief ul{list-style:none;margin:0;padding:0}.brief li{margin:2px 0}.brief li::before{content:"- "}
+  .pics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:10px}
+  .pics figure{margin:0}.pics img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:18px;display:block;background:var(--sel)}
+  .pics figcaption{color:var(--soft);margin-top:6px}
+  .brief .tip{border-left:3px solid var(--acc);padding-left:10px;color:var(--soft);font-size:14px;margin-top:26px}
+  body.sent form,body.sent .hero{display:none}body.sent .done{display:block}
+  </style>
+  <div class="send">
+    <button type="submit" id="go">Send my answers</button>
+    <p id="msg">Your answers go straight to Merryn by email.</p>
+  </div>
+</form>
+<section class="done wrap" aria-live="polite">
+  <h2>Thank you!</h2>
+  <p>Your answers have been sent. I can't wait to create your nails.</p>
+  <div class="brief" id="briefcard" hidden></div>
+</section>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const finger='<rect x="6" y="52" width="48" height="60" rx="22" fill="var(--skin)"/>';
+const close='L50 80 Q30 96 10 80Z';
+const tips={
+ Square:'M10 80 L10 22 L50 22 ',
+ Squoval:'M10 80 L10 29 Q10 22 17 22 L43 22 Q50 22 50 29 ',
+ Round:'M10 80 L10 34 Q10 16 30 16 Q50 16 50 34 ',
+ Oval:'M10 80 L10 40 C10 18 22 8 30 8 C38 8 50 18 50 40 ',
+ Almond:'M10 80 L10 44 C10 28 24 12 30 6 C36 12 50 28 50 44 ',
+ Coffin:'M10 80 L10 42 L20 10 L40 10 L50 42 ',
+ Stiletto:'M10 80 L10 46 C12 32 26 12 30 2 C34 12 48 32 50 46 '};
+const shine='<path d="M17 70 L17 50" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".45"/>';
+const nail=(d)=>`<svg viewBox="0 0 60 100" aria-hidden="true">${finger}<path d="${d}${close}" fill="var(--nail)"/>${shine}</svg>`;
+const lenPath=t=>`M10 80 L10 ${t+8} Q10 ${t} 18 ${t} L42 ${t} Q50 ${t} 50 ${t+8} `;
+const lenSvg=t=>`<svg viewBox="0 0 60 100" aria-hidden="true">${finger}<path d="${lenPath(t)}${close}" fill="var(--nail)"/>${shine}<line x1="2" x2="58" y1="56" y2="56" stroke="var(--soft)" stroke-dasharray="3 3"/></svg>`;
+const radio=(name,v,inner,sub)=>`<label class="choice"><input type="radio" name="${esc(name)}" value="${esc(v)}"><span class="c">${inner||''}<b>${esc(v)}</b>${sub?`<small>${esc(sub)}</small>`:''}</span></label>`;
+
+const lens=[['Short',52,'Just past the fingertip — practical and tidy'],['Medium',38,'A little free edge, easy everyday wear'],['Long',20,'Noticeable length, room for art'],['Extra long',4,'Maximum drama']];
+$('#len').innerHTML=lens.map(([n,t,s])=>radio('Length',n,lenSvg(t),s)).join('');
+const shapeSub={Square:'Straight sides, flat tip',Squoval:'Square with soft corners',Round:'Follows the fingertip',Oval:'Soft, elongated curve',Almond:'Slim sides, rounded point',Coffin:'Tapered, flat tip',Stiletto:'Sharp, dramatic point'};
+$('#shp').innerHTML=Object.keys(tips).map(k=>radio('Shape',k,nail(tips[k]),shapeSub[k])).join('');
+
+const tiers=[['0 — None','Solid colour only','e.g. One shade, glossy or matte'],['1 — Simple','Small details on 1–2 accent nails','e.g. Dots, a thin line, a single sticker, minimal French'],['2 — Moderate','Art on several nails or one technique across the set','e.g. Full French set, chrome, ombré, foils, simple florals, swirls'],['3 — Detailed','Art on every nail or several techniques combined','e.g. Hand-painted florals, abstract mixes, aura nails, light 3D gel, some gems'],['4 — Statement','Complex, sculpted or heavily decorated full set','e.g. Characters or portraits, full 3D, charms, encrusted rhinestones, freestyle every nail']];
+const row=n=>{let g='';for(let i=0;i<5;i++){const x=10+i*28,art=i<Math.min(n,5)||(n===1&&i===3);const a=n===1?i===3:art;
+ g+=`<rect x="${x}" y="6" width="20" height="32" rx="10" fill="${a?'var(--sel)':'var(--nail)'}" stroke="var(--nail)" stroke-width="2"/>`;
+ if(a){g+=`<circle cx="${x+10}" cy="18" r="4" fill="var(--nail)"/><circle cx="${x+6}" cy="27" r="2" fill="var(--acc)"/><circle cx="${x+14}" cy="29" r="2" fill="var(--acc)"/>`;if(n>5)g+=`<path d="M${x+10} 8 l2 4 l-2 3 l-2 -3z" fill="var(--acc)"/>`}}
+ return `<svg viewBox="0 0 150 44" aria-hidden="true">${g}</svg>`};
+$('#tier').innerHTML=tiers.map(([n,s,e])=>`<label class="choice"><input type="radio" name="Artwork level" value="${esc(n)}"><span class="c"><b>${esc(n)}</b><span class="d">${esc(s)}</span><small>${esc(e)}</small></span></label>`).join('');
+
+$('#svc').innerHTML=['Gel polish on natural nails','BIAB / builder gel overlay','Extensions — soft gel tips','Extensions — acrylic','Extensions — hard gel / sculpted','Removal only','Classic manicure (no colour or regular polish)','Not sure — please advise'].map(v=>`<label class="choice"><input type="checkbox" data-g="svc" value="${esc(v)}"><span class="c"><b>${esc(v)}</b></span></label>`).join('')+'<input type="hidden" name="Service" id="svcv">';
+$('#fin').innerHTML=['Glossy','Matte','Chrome / pearl','Cat-eye / magnetic','Glitter / shimmer','Jelly / sheer','French tip (classic or colour)','Ombré / babyboomer'].map(v=>`<label class="choice"><input type="checkbox" data-g="fin" value="${esc(v)}"><span class="c"><b>${esc(v)}</b></span></label>`).join('');
+$('#close').innerHTML=['Exactly like the photo','Same vibe, my own twist','Just a starting point — surprise me'].map(v=>radio('Follow inspo',v)).join('');
+
+/* photos: compressed to JPEG so the email stays small */
+const MAX=10;let photos=[];
+const shrink=file=>new Promise(res=>{const u=URL.createObjectURL(file),im=new Image();
+ im.onload=()=>{const k=Math.min(1,1400/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);
+  c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);
+  const t=document.createElement('canvas'),q=Math.min(1,480/Math.max(c.width,c.height));t.width=Math.round(c.width*q);t.height=Math.round(c.height*q);t.getContext('2d').drawImage(c,0,0,t.width,t.height);const thumb=t.toDataURL('image/jpeg',.7);
+  c.toBlob(b=>res({file:b?new File([b],`photo-${photos.length+1}.jpg`,{type:'image/jpeg'}):file,thumb}),'image/jpeg',.82)};
+ im.onerror=()=>{URL.revokeObjectURL(u);res({file,thumb:''})};im.src=u});
+const drawThumbs=()=>{$('#thumbs').innerHTML=photos.map((p,i)=>`<div class="th"><img src="${p.url}" alt="Inspiration photo ${i+1}"><button type="button" data-i="${i}" aria-label="Remove photo ${i+1}">×</button></div>`).join('');
+ $('#pnote').textContent='';$('#plabel').textContent=`Photos (${photos.length}/${MAX}) — add as many as you like, up to ${MAX}`;};
+const addFiles=async list=>{for(const f of list){if(photos.length>=MAX){$('#pnote').textContent=`That's the maximum of ${MAX} — paste any extras as links below.`;return}
+ if(!f.type.startsWith('image/'))continue;const s=await shrink(f);photos.push({file:s.file,thumb:s.thumb,url:URL.createObjectURL(s.file)});drawThumbs()}};
+$('#pick').addEventListener('change',e=>{addFiles([...e.target.files]);e.target.value=''});
+$('#thumbs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const [p]=photos.splice(+b.dataset.i,1);URL.revokeObjectURL(p.url);drawThumbs()});
+const dz=$('#drop');
+['dragenter','dragover'].forEach(t=>dz.addEventListener(t,e=>{e.preventDefault();dz.classList.add('on')}));
+['dragleave','drop'].forEach(t=>dz.addEventListener(t,e=>{e.preventDefault();dz.classList.remove('on')}));
+dz.addEventListener('drop',e=>addFiles([...e.dataTransfer.files]));
+
+
+/* the appointment brief: same sections as the Lovable brief, built from the answers */
+const val=id=>$('#'+id).value.trim();
+const join=g=>[...document.querySelectorAll(`[data-g="${g}"]:checked`)].map(i=>i.value);
+const pick=n=>(document.querySelector(`input[name="${n}"]:checked`)||{}).value||'';
+const tierSub=Object.fromEntries(tiers.map(([n,s])=>[n,s]));
+const fmtDate=d=>{if(!d)return'';const [y,m,dd]=d.split('-').map(Number);return new Date(y,m-1,dd).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'})};
+const buildBrief=()=>{
+ const svc=join('svc'),fin=join('fin'),len=pick('Length'),shp=pick('Shape'),art=pick('Artwork level'),lvl=art?+art[0]:-1,follow=pick('Follow inspo');
+ const links=val('links').split(/\s+/).filter(x=>/^https?:\/\//i.test(x));
+ const notes=val('notes'),allergy=val('allergy'),nPh=photos.length,nRef=nPh+links.length;
+ const overlay=svc.some(x=>/BIAB|Gel polish|Classic/.test(x))&&!svc.some(x=>/extension|tips/i.test(x));
+ const S=[];const add=(t,l)=>{l=l.filter(Boolean);if(l.length)S.push([t,l])};
+ add('⚠ Allergies or sensitivities',[allergy&&`${allergy}.`,/allerg|sensitiv|reaction/i.test(notes)&&'Mentioned in the notes below; check before choosing products.']);
+ add('Client',[`${val('name')}; ${val('date')?'appointment '+fmtDate(val('date')):'appointment date not supplied'}.`,[val('email'),val('phone')].filter(Boolean).join(' · ')]);
+ add('Service',[svc.length?svc.filter(x=>!/^Not sure/.test(x)).join(', ')+(svc.some(x=>/^Not sure/.test(x))&&svc.length>1?' (client not sure; advise)':'')+'.':'Not supplied; advise at appointment.',svc.length===1&&/^Not sure/.test(svc[0])&&'Client is not sure; recommend a service at the consultation.'].map(x=>x==='.'?'':x));
+ add('Length & shape',[`${len}, ${shp.toLowerCase()}.`,nRef&&follow&&!/starting point/i.test(follow)&&`Scale the reference artwork to suit ${len.toLowerCase()} ${shp.toLowerCase()} nails.`,overlay&&'Check natural nail length: an overlay adds strength, not length.']);
+ add('Colour & finish',[[val('cols'),fin.join(', ').toLowerCase()].filter(Boolean).join('; ')+(val('cols')||fin.length?'.':'')]);
+ add('Avoid',[val('avoid')?val('avoid')+'.':nRef?'None specified; confirm whether any colours in the inspiration should be left out.':'None specified; confirm at the appointment.']);
+ const lvlNote=['No art; colour only.','Quick accent work on 1–2 nails; minimal extra time.','Agree which nails get art before starting.','Agree accent coverage and complexity before starting.','Statement set: book extended art time and confirm charms, 3D and gems.'][lvl];
+ add('Artwork level',[art&&`${art}.`,art&&tierSub[art]+'.',lvlNote]);
+ add('Inspiration',[nPh&&`${nPh} photo${nPh>1?'s':''} attached.`,...links]);
+ const fol={'Exactly like the photo':['Match the references as closely as possible.',`Where the references are longer or a different shape, keep the design but scale it to ${len.toLowerCase()} ${shp.toLowerCase()} nails.`],'Same vibe, my own twist':[`Same vibe, adapted to ${val('name').split(' ')[0]||'the client'}'s nails: not a replica.`,`Retain the palette, textures and mix of designs from the references.`,`Simplify large sculptural pieces and reduce embellishment size for ${len.toLowerCase()} ${shp.toLowerCase()} nails.`],'Just a starting point — surprise me':['Creative freedom: use the references for mood and palette only.']};
+ add('How closely to follow inspo',follow?fol[follow]:[]);
+ const FING=['thumb','index','middle','ring','little'];
+ const base=[val('cols')||'chosen colour',fin.join(', ').toLowerCase()].filter(Boolean).join(', ')||'chosen colour';
+ const fit=`${len.toLowerCase()} ${shp.toLowerCase()}`;
+ const role=i=>lvl<=0?'plain':lvl===1?(i===3?'feature':'plain'):lvl===2?(i===3||i===1?'feature':'plain'):lvl===3?(i===0||i===3?'feature':'support'):'feature';
+ const src=k=>nPh?`Photo ${k%nPh+1}`:links.length?'the linked inspiration':'the client\'s chosen style';
+ let k=0;const leftSrc=FING.map((f,i)=>role(i)==='feature'?src(k++):'');
+ const nailLine=(hand,i)=>{const r=role(i),who=`${hand} ${FING[i]}`;
+  if(r==='plain')return `${who}: ${base}; clean, no art.`;
+  if(r==='support')return `${who}: ${base}; small supporting detail echoing the feature nails.`;
+  const from=hand==='Left'?leftSrc[i]:leftSrc[i];
+  return `${who}: feature art based on ${from}, scaled to ${fit}${lvl>=4?'; full statement with 3D detail and gems':''}${hand==='Right'?' (pairs with left '+FING[i]+')':''}.`};
+ add('Nail-by-nail design (10 nails)',[...[0,1,2,3,4].map(i=>nailLine('Left',i)),...[0,1,2,3,4].map(i=>nailLine('Right',i)),lvl<0?'':lvl===0?'Level 0: solid colour on all ten nails.':`Level ${lvl}: ${[0,1,2,3,4].filter(i=>role(i)==='feature').length*2} feature nail${lvl===1?'s':'s'}${lvl===3?', supporting detail on the rest':''}.`]);
+ add('Prep notes & time considerations',[
+  overlay&&(/Long|Extra/.test(len)?`Discuss extensions: ${len.toLowerCase()} is unlikely with an overlay alone.`:'Discuss extensions only if needed and wanted.'),
+  'Confirm existing product, removal needs, nail condition and any lifting or repairs.',
+  lvl>=3&&'Allow extra art time for layered detail, individually cured 3D work and secure gem placement.',
+  fin.some(x=>/Chrome/.test(x))&&'Chrome: allow time for a no-wipe layer and powder application.',
+  fin.some(x=>/Cat-eye/.test(x))&&'Cat-eye: have the magnet ready and allow time per nail.',
+  lvl>=3&&'Keep raised details proportionate and clear of edges; confirm tolerance for snagging and bulk.',
+  /Stiletto|Coffin/.test(shp)&&/Long|Extra/.test(len)&&'Long pointed shapes: check lifestyle and durability expectations.']);
+ add('Questions to confirm with the client',[
+  nRef>1&&'Which photo or specific design is the priority?',
+  !val('cols')&&'Which colours would you like?',
+  lvl>=3&&/Exactly/.test(follow)&&`Exact copies may exceed level ${lvl}. Simplify to fit the booked level, or allow extra art time?`,
+  lvl>=2&&'All nails or selected accents?',
+  overlay&&'Is the current natural length enough, and is any removal required?',
+  !val('date')&&'What is the appointment date?',
+  !val('avoid')&&'Are there any colours or styles to avoid?',
+  allergy&&'Which products caused the reaction, and how severe was it?']);
+ add('Anything else',[val('occ')&&`Occasion: ${val('occ')}.`,notes]);
+ return S};
+const saveBrief=B=>{try{sessionStorage.setItem('nailBrief',JSON.stringify({B,pics:photos.map(p=>p.thumb)}))}catch(e){try{sessionStorage.setItem('nailBrief',JSON.stringify({B,pics:[]}))}catch(e2){}}};
+const showBrief=()=>{let d;try{d=JSON.parse(sessionStorage.getItem('nailBrief')||'null')}catch(e){}
+ if(!d)return;const c=$('#briefcard');c.hidden=false;
+ c.innerHTML='<h3>Your appointment brief</h3>'+d.B.map(([t,l])=>`<h4${t[0]==='⚠'?' class="warn"':''}>${esc(t)}</h4><ul>${l.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`).join('')+
+  (d.pics&&d.pics.length?'<h3 style="margin-top:34px">Inspiration photos</h3><div class="pics">'+d.pics.map((u,i)=>/^data:image\//.test(u)?`<figure><img src="${u}" alt="Inspiration photo ${i+1}"><figcaption>Photo ${i+1}</figcaption></figure>`:'').join('')+'</div>':'')};
+
+/* validation + send */
+const f=$('#f');
+const check=()=>{let first=null;document.querySelectorAll('[data-req]').forEach(b=>{let ok;
+ if(b.dataset.radio)ok=!!f.querySelector(`input[name="${b.dataset.radio}"]:checked`);
+ else{const i=b.querySelector('input');ok=i.value.trim()&&i.checkValidity()}
+ b.classList.toggle('bad',!ok);if(!ok&&!first)first=b});return first};
+f.addEventListener('change',e=>{const b=e.target.closest('[data-req]');if(b&&b.classList.contains('bad'))check()});
+if(location.hash==='#sent'){document.body.classList.add('sent');showBrief()}
+/* styled brief picture, attached to the email in the same look as the form */
+const loadImg=src=>new Promise(r=>{if(!src)return r(null);const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src});
+const rr=(x,X,Y,w,h,r)=>{x.beginPath();x.moveTo(X+r,Y);x.arcTo(X+w,Y,X+w,Y+h,r);x.arcTo(X+w,Y+h,X,Y+h,r);x.arcTo(X,Y+h,X,Y,r);x.arcTo(X,Y,X+w,Y,r);x.closePath()};
+const briefImage=async B=>{
+ try{await Promise.all(['500 60px "Cormorant Garamond"','400 30px Jost','500 30px Jost'].map(q=>document.fonts.load(q)))}catch(e){}
+ const W=1080,P=48,CP=48,IW=W-2*P-2*CP,SERIF='"Cormorant Garamond",Georgia,serif',SANS='Jost,"Helvetica Neue",Arial,sans-serif';
+ const ACC='#0fa596',INK='#111',SOFT='#666',LINE='#dcdcdc',RED='#c62828';
+ const c=document.createElement('canvas'),x=c.getContext('2d');
+ const spacing=v=>{try{x.letterSpacing=v}catch(e){}};
+ const wrap=(t,font,max)=>{x.font=font;const out=[];for(const para of String(t).split('\n')){let cur='';for(const w of para.split(/\s+/)){const nv=cur?cur+' '+w:w;if(x.measureText(nv).width>max&&cur){out.push(cur);cur=w}else cur=nv}out.push(cur)}return out};
+ const BODY=`400 30px ${SANS}`,LH=44,TITLE=`500 54px ${SERIF}`,TLH=58,EYE=`500 21px ${SANS}`;
+ const hasWarn=B.length&&B[0][0][0]==='⚠';
+ const secs=B.map(([t,l],i)=>{const warn=t[0]==='⚠',title=warn?'Allergies or sensitivities':t,tl=wrap(title,TITLE,IW),body=l.map(s=>wrap(s,BODY,IW-34)),glyph=t==='Length & shape';
+  const h=CP+28+14+tl.length*TLH+14+body.reduce((a,b)=>a+b.length*LH+8,0)+(glyph?176:0)+CP-14;
+  return{warn,tl,body,glyph,h,eye:warn?'PLEASE NOTE':`SECTION ${i+(hasWarn?0:1)}`}});
+ const pics=(await Promise.all(photos.map(p=>loadImg(p.url))));
+ const cellW=(IW-24)/2,cellH=Math.round(cellW*1.25),rows=Math.ceil(pics.length/2);
+ const picH=pics.length?CP+28+14+TLH+24+rows*(cellH+60)+CP-30:0;
+ const HEAD=330,GAP=24;
+ const H=HEAD+P+secs.reduce((a,s)=>a+s.h+GAP,0)+(pics.length?picH+GAP:0)+70;
+ c.width=W;c.height=H;x.fillStyle='#fff';x.fillRect(0,0,W,H);x.textBaseline='alphabetic';
+ /* header */
+ x.fillStyle='#0d0d0d';x.fillRect(0,0,W,HEAD);x.fillStyle=ACC;x.fillRect(0,HEAD-8,W,8);
+ x.fillStyle=ACC;x.font=EYE;spacing('5px');x.fillText('YOUR APPOINTMENT BRIEF',P+8,P+50);spacing('0px');
+ x.fillStyle='#fff';x.font=`500 88px ${SERIF}`;x.fillText(val('name')||'Client',P+4,P+150);
+ const d=val('date'),svc=join('svc').filter(v=>!/^Not sure/.test(v));
+ x.fillStyle='#c4c4c4';x.font=`400 30px ${SANS}`;
+ wrap([d?fmtDate(d):'Date to be confirmed',svc.join(', ')].filter(Boolean).join('  ·  '),`400 30px ${SANS}`,W-2*P-8).slice(0,2).forEach((t,i)=>x.fillText(t,P+8,P+206+i*42));
+ /* sections */
+ let y=HEAD+P;
+ for(const s of secs){
+  rr(x,P,y,W-2*P,s.h,40);x.fillStyle=s.warn?'#fdf1f1':'#fff';x.fill();x.lineWidth=3;x.strokeStyle=s.warn?RED:LINE;x.stroke();
+  let cy=y+CP+22;x.fillStyle=s.warn?RED:ACC;x.font=EYE;spacing('5px');x.fillText(s.eye,P+CP,cy);spacing('0px');
+  cy+=14;x.fillStyle=s.warn?RED:INK;x.font=TITLE;for(const t of s.tl){cy+=TLH;x.fillText(t,P+CP,cy-10)}
+  cy+=14;x.font=BODY;
+  for(const b of s.body){b.forEach((t,j)=>{cy+=LH;x.fillStyle=SOFT;if(!j)x.fillText('–',P+CP,cy-10);x.fillStyle=INK;x.fillText(t,P+CP+34,cy-10)});cy+=8}
+  if(s.glyph){const L=lens.find(l=>l[0]===pick('Length')),sh=pick('Shape'),gy=cy+12,k=1.3;
+   const nailAt=(gx,d,label)=>{rr(x,gx,gy,150,150,28);x.fillStyle='#f0f0f0';x.fill();x.save();x.translate(gx+36,gy+8);x.scale(k,k);x.beginPath();x.rect(0,0,60,104);x.clip();
+    rr(x,6,52,48,60,22);x.fillStyle='#f4e3dc';x.fill();x.fillStyle='#8fdcd3';x.fill(new Path2D(d+close));x.restore();
+    x.fillStyle=INK;x.font=`500 26px ${SANS}`;x.fillText(label,gx+172,gy+86)};
+   if(L)nailAt(P+CP,lenPath(L[1]),L[0]);if(tips[sh])nailAt(P+CP+(W-2*P-2*CP)/2,tips[sh],sh);x.font=BODY}
+  y+=s.h+GAP}
+ /* photos */
+ if(pics.length){rr(x,P,y,W-2*P,picH,40);x.fillStyle='#fff';x.fill();x.lineWidth=3;x.strokeStyle=LINE;x.stroke();
+  let cy=y+CP+22;x.fillStyle=ACC;x.font=EYE;spacing('5px');x.fillText('INSPIRATION',P+CP,cy);spacing('0px');
+  cy+=14+TLH;x.fillStyle=INK;x.font=TITLE;x.fillText('Inspiration photos',P+CP,cy-10);cy+=24;
+  pics.forEach((im,i)=>{const gx=P+CP+(i%2)*(cellW+24),gy=cy+Math.floor(i/2)*(cellH+60);
+   x.save();rr(x,gx,gy,cellW,cellH,28);x.clip();x.fillStyle='#e9f7f5';x.fillRect(gx,gy,cellW,cellH);
+   if(im){const sc=Math.max(cellW/im.width,cellH/im.height),w=im.width*sc,h=im.height*sc;x.drawImage(im,gx+(cellW-w)/2,gy+(cellH-h)/2,w,h)}
+   x.restore();x.fillStyle=SOFT;x.font=`400 26px ${SANS}`;x.fillText(`Photo ${i+1}`,gx+4,gy+cellH+38)});
+  y+=picH+GAP}
+ x.fillStyle=SOFT;x.font=`400 22px ${SANS}`;x.textAlign='center';x.fillText('Sent from your nail intake form',W/2,H-34);
+ return new Promise(r=>c.toBlob(r,'image/jpeg',.88))};
+
+let sending=false;
+f.addEventListener('submit',async e=>{
+ e.preventDefault();
+ const bad=check();if(bad){bad.scrollIntoView({behavior:'smooth',block:'center'});return}
+ if(sending)return;sending=true;
+ $('#go').disabled=true;$('#go').textContent='Preparing your brief…';
+ const B=buildBrief();
+ let img=null;try{img=await briefImage(B)}catch(err){}
+ f.querySelectorAll('[name]').forEach(el=>{if(!/^_/.test(el.name)&&!el.closest('#brief')&&!el.closest('#files')){el.dataset.n=el.name;el.removeAttribute('name')}});
+ const box=$('#brief');box.innerHTML='';
+ B.forEach(([k,lines])=>{const i=document.createElement('input');i.type='hidden';i.name=k;i.value=lines.map(l=>'- '+l).join('\n');box.append(i)});
+ const files=$('#files');files.innerHTML='';
+ const addFile=(name,file)=>{try{const i=document.createElement('input');i.type='file';i.name=name;const dt=new DataTransfer();dt.items.add(file);i.files=dt.files;files.append(i)}catch(err){}};
+ const who=(val('name')||'client').replace(/[^\p{L}\p{N} _.-]/gu,'').trim()||'client';
+ if(img)addFile('Brief',new File([img],`Nail brief - ${who}.jpg`,{type:'image/jpeg'}));
+ photos.forEach((p,i)=>addFile(`Photo ${i+1}`,new File([p.file],`Photo ${i+1}.jpg`,{type:'image/jpeg'})));
+ saveBrief(B);
+ $('#rto').value=val('email');
+ const d=val('date');$('#subj').value=`New nail brief – ${val('name')}${d?' – '+d:''}`;
+ if(/^https?:/.test(location.protocol))$('#next').value=location.href.split('#')[0]+'#sent';else $('#next').removeAttribute('name');
+ $('#go').textContent='Sending…';
+ f.dispatchEvent(new CustomEvent('brief-ready',{detail:{img}}));
+ if(!f.dataset.test)HTMLFormElement.prototype.submit.call(f);
+ setTimeout(()=>{sending=false;$('#go').disabled=false;$('#go').textContent='Send my answers';
+  f.querySelectorAll('[data-n]').forEach(el=>{el.name=el.dataset.n;el.removeAttribute('data-n')});box.innerHTML='';files.innerHTML=''},10000);
+});
+addEventListener('hashchange',()=>{const on=location.hash==='#sent';document.body.classList.toggle('sent',on);if(on)showBrief()});
+}
+</script>
+</body>
+</html>
