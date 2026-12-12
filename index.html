@@ -71,9 +71,10 @@ input:focus-visible,textarea:focus-visible,select:focus-visible,.choice input:fo
 .bad .err{display:block}
 .hp{position:absolute;left:-9999px}
 </style>
-<form id="f" class="wrap" method="POST" action="https://formsubmit.co/merryn.allen@gmail.com" enctype="multipart/form-data" novalidate>
+<form id="f" class="wrap" method="POST" action="https://formsubmit.co/merryn.allen@gmail.com" enctype="multipart/form-data" target="fsframe" novalidate>
   <input type="hidden" name="_subject" id="subj" value="New nail intake">
   <input type="hidden" name="_template" value="table">
+  <input type="hidden" name="_captcha" value="false">
   <input type="hidden" name="_replyto" id="rto" value="">
   <div id="brief"></div>
   <input type="hidden" name="_next" id="next" value="">
@@ -194,6 +195,10 @@ input:focus-visible,textarea:focus-visible,select:focus-visible,.choice input:fo
   <div class="send">
     <button type="submit" id="go">Send my answers</button>
     <p id="msg">Your answers go straight to Merryn by email.</p>
+  </div>
+  <div id="reply" hidden>
+    <p class="note">FormSubmit's reply:</p>
+    <iframe name="fsframe" id="fsframe" title="FormSubmit reply" style="width:100%;height:420px;border:1.5px solid var(--line);border-radius:18px;background:#fff"></iframe>
   </div>
 </form>
 <section class="done wrap" aria-live="polite">
@@ -329,6 +334,7 @@ const say=(t,warn)=>{const m=$('#msg');m.textContent=t;m.classList.toggle('warn'
 const missing=()=>[...document.querySelectorAll('[data-req].bad')].map(b=>b.dataset.radio||(b.querySelector('label')||{}).textContent||'').filter(Boolean);
 addEventListener('error',ev=>{if(sending)say('Something went wrong ('+(ev.message||'error')+'). Please screenshot this and send it to Merryn.',true)});
 addEventListener('pageshow',ev=>{if(ev.persisted){sending=false;sent=false;$('#go').disabled=false;$('#go').textContent='Send my answers';say('Your answers go straight to Merryn by email.')}});
+if(window!==top&&/fs=ok/.test(location.search)){document.body.innerHTML=''}
 if(location.hash==='#sent'){document.body.classList.add('sent');showBrief()}
 /* styled brief picture, attached to the email in the same look as the form */
 const MAXPX=5e6; /* well inside the iPhone canvas limit */
@@ -387,9 +393,21 @@ const briefImage=async B=>{
  return new Promise(r=>{try{c.toBlob(b=>r(b||null),'image/jpeg',.8)}catch(e){r(null)}})};
 
 let sending=false,sent=false;
-const reallySend=()=>{if(sent)return;sent=true;$('#go').textContent='Sending…';say(photos.length?'Uploading your photos. This can take up to a minute on mobile data. Please keep this page open.':'Sending… please keep this page open.');
+const reallySend=()=>{if(sent)return;sent=true;$('#go').textContent='Sending…';
+ say(photos.length?'Uploading your photos. This can take up to a minute on mobile data. Please keep this page open.':'Sending… please keep this page open.');
+ const base=location.href.split('#')[0].split('?')[0];
+ if(/^https?:/.test(location.protocol)){$('#next').name='_next';$('#next').value=base+'?fs=ok'}
  f.dispatchEvent(new CustomEvent('brief-ready',{detail:{img:f._img||null}}));
- if(!f.dataset.test){try{HTMLFormElement.prototype.submit.call(f)}catch(err){sent=false;$('#go').disabled=false;$('#go').textContent='Send my answers';$('#msg').textContent='Something went wrong. Please try again.'}}};
+ if(f.dataset.test)return;
+ const fr=$('#fsframe');let done=false;
+ const slow=setTimeout(()=>{if(!done)say('Still sending… a slow connection can take a little longer. Please keep this page open.')},60000);
+ fr.onload=()=>{let ok=false,same=true;try{ok=/fs=ok/.test(fr.contentWindow.location.href)}catch(err){same=false}
+  if(!same||ok){done=true;clearTimeout(slow)}
+  if(ok){location.hash='sent';scrollTo(0,0)}
+  else if(!same){$('#reply').hidden=false;say('FormSubmit needs something before it can send (see its reply below). If it mentions confirming or activating, check Merryn\'s Gmail.',true);
+   $('#go').disabled=false;$('#go').textContent='Send my answers';sending=false;sent=false;
+   f.querySelectorAll('[data-n]').forEach(el=>{el.name=el.dataset.n;el.removeAttribute('data-n')});$('#brief').innerHTML='';$('#files').innerHTML=''}};
+ try{HTMLFormElement.prototype.submit.call(f)}catch(err){sent=false;sending=false;$('#go').disabled=false;$('#go').textContent='Send my answers';say('Couldn\'t send ('+err.message+'). Please try again.',true)}};
 f.addEventListener('submit',async e=>{
  e.preventDefault();
  const bad=check();if(bad){say('Please answer: '+missing().join(', '),true);bad.scrollIntoView({behavior:'smooth',block:'center'});return}
@@ -402,7 +420,6 @@ f.addEventListener('submit',async e=>{
   B.forEach(([k,lines])=>{const i=document.createElement('input');i.type='hidden';i.name=k;i.value=lines.map(l=>'- '+l).join('\n');box.append(i)});
   $('#rto').value=val('email');
   const d=val('date');$('#subj').value=`New nail brief – ${val('name')}${d?' – '+d:''}`;
-  if(/^https?:/.test(location.protocol))$('#next').value=location.href.split('#')[0]+'#sent';else $('#next').removeAttribute('name');
   saveBrief(B)};
  const files=$('#files');files.innerHTML='';
  const addFile=(name,file)=>{try{const i=document.createElement('input');i.type='file';i.name=name;const dt=new DataTransfer();dt.items.add(file);i.files=dt.files;files.append(i)}catch(err){}};
