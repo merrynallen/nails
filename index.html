@@ -176,6 +176,7 @@ input:focus-visible,textarea:focus-visible,select:focus-visible,.choice input:fo
   .send button{width:100%;min-height:50px;border:0;border-radius:999px;background:var(--ink);color:var(--bg);font:500 16px Jost,sans-serif;cursor:pointer;box-shadow:0 8px 20px -10px rgba(0,0,0,.5)}
   .send button:disabled{opacity:.6}
   .send p{margin:8px 0 0;text-align:center;font-size:13px;color:var(--soft)}
+  .send p.warn{color:light-dark(#c62828,#ff8a80);font-weight:500}
   .done{display:none;padding:56px 0 90px}
   .done>h2{font-size:clamp(44px,9vw,60px);text-align:center;margin-bottom:12px}
   .done>p{text-align:center;color:var(--soft);font-size:18px;margin:0 auto 36px;max-width:34ch}
@@ -240,10 +241,10 @@ $('#close').innerHTML=['Exactly like the photo','Same vibe, my own twist','Just 
 /* photos: compressed to JPEG so the email stays small */
 const MAX=10;let photos=[];
 const shrink=file=>new Promise(res=>{const u=URL.createObjectURL(file),im=new Image();
- im.onload=()=>{const k=Math.min(1,1400/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);
+ im.onload=()=>{const k=Math.min(1,1200/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);
   c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);
   const t=document.createElement('canvas'),q=Math.min(1,480/Math.max(c.width,c.height));t.width=Math.round(c.width*q);t.height=Math.round(c.height*q);t.getContext('2d').drawImage(c,0,0,t.width,t.height);const thumb=t.toDataURL('image/jpeg',.7);
-  c.toBlob(b=>res({file:b?new File([b],`photo-${photos.length+1}.jpg`,{type:'image/jpeg'}):file,thumb}),'image/jpeg',.82)};
+  c.toBlob(b=>res({file:b?new File([b],`photo-${photos.length+1}.jpg`,{type:'image/jpeg'}):file,thumb}),'image/jpeg',.78)};
  im.onerror=()=>{URL.revokeObjectURL(u);res({file,thumb:''})};im.src=u});
 const drawThumbs=()=>{$('#thumbs').innerHTML=photos.map((p,i)=>`<div class="th"><img src="${p.url}" alt="Inspiration photo ${i+1}"><button type="button" data-i="${i}" aria-label="Remove photo ${i+1}">×</button></div>`).join('');
  $('#pnote').textContent='';$('#plabel').textContent=`Photos (${photos.length}/${MAX}) — add as many as you like, up to ${MAX}`;};
@@ -324,9 +325,13 @@ const check=()=>{let first=null;document.querySelectorAll('[data-req]').forEach(
  else{const i=b.querySelector('input');ok=i.value.trim()&&i.checkValidity()}
  b.classList.toggle('bad',!ok);if(!ok&&!first)first=b});return first};
 f.addEventListener('change',e=>{const b=e.target.closest('[data-req]');if(b&&b.classList.contains('bad'))check()});
+const say=(t,warn)=>{const m=$('#msg');m.textContent=t;m.classList.toggle('warn',!!warn)};
+const missing=()=>[...document.querySelectorAll('[data-req].bad')].map(b=>b.dataset.radio||(b.querySelector('label')||{}).textContent||'').filter(Boolean);
+addEventListener('error',ev=>{if(sending)say('Something went wrong ('+(ev.message||'error')+'). Please screenshot this and send it to Merryn.',true)});
+addEventListener('pageshow',ev=>{if(ev.persisted){sending=false;sent=false;$('#go').disabled=false;$('#go').textContent='Send my answers';say('Your answers go straight to Merryn by email.')}});
 if(location.hash==='#sent'){document.body.classList.add('sent');showBrief()}
 /* styled brief picture, attached to the email in the same look as the form */
-const MAXPX=7e6; /* well inside the iPhone canvas limit */
+const MAXPX=5e6; /* well inside the iPhone canvas limit */
 const withTimeout=(pr,ms)=>Promise.race([pr,new Promise(r=>setTimeout(()=>r(null),ms))]);
 const loadImg=src=>new Promise(r=>{if(!src)return r(null);const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src});
 const rr=(x,X,Y,w,h,r)=>{x.beginPath();x.moveTo(X+r,Y);x.arcTo(X+w,Y,X+w,Y+h,r);x.arcTo(X+w,Y+h,X,Y+h,r);x.arcTo(X,Y+h,X,Y,r);x.arcTo(X,Y,X+w,Y,r);x.closePath()};
@@ -379,16 +384,16 @@ const briefImage=async B=>{
    x.restore();x.fillStyle=SOFT;x.font=`400 26px ${SANS}`;x.fillText(`Photo ${i+1}`,gx+4,gy+cellH+38)});
   y+=picH+GAP}
  x.fillStyle=SOFT;x.font=`400 22px ${SANS}`;x.textAlign='center';x.fillText('Sent from your nail intake form',W/2,H-34);
- return new Promise(r=>{try{c.toBlob(b=>r(b||null),'image/jpeg',.86)}catch(e){r(null)}})};
+ return new Promise(r=>{try{c.toBlob(b=>r(b||null),'image/jpeg',.8)}catch(e){r(null)}})};
 
 let sending=false,sent=false;
-const reallySend=()=>{if(sent)return;sent=true;$('#go').textContent='Sending…';
+const reallySend=()=>{if(sent)return;sent=true;$('#go').textContent='Sending…';say(photos.length?'Uploading your photos. This can take up to a minute on mobile data. Please keep this page open.':'Sending… please keep this page open.');
  f.dispatchEvent(new CustomEvent('brief-ready',{detail:{img:f._img||null}}));
  if(!f.dataset.test){try{HTMLFormElement.prototype.submit.call(f)}catch(err){sent=false;$('#go').disabled=false;$('#go').textContent='Send my answers';$('#msg').textContent='Something went wrong. Please try again.'}}};
 f.addEventListener('submit',async e=>{
  e.preventDefault();
- const bad=check();if(bad){bad.scrollIntoView({behavior:'smooth',block:'center'});return}
- if(sending)return;sending=true;sent=false;
+ const bad=check();if(bad){say('Please answer: '+missing().join(', '),true);bad.scrollIntoView({behavior:'smooth',block:'center'});return}
+ if(sending)return;sending=true;sent=false;say(photos.length?'Preparing your brief and photos…':'Preparing your brief…');
  $('#go').disabled=true;$('#go').textContent='Preparing your brief…';
  const B=buildBrief();
  const prep=()=>{
@@ -412,8 +417,6 @@ f.addEventListener('submit',async e=>{
  if(img)addFile('Brief',new File([img],`Nail brief - ${who}.jpg`,{type:'image/jpeg'}));
  photos.forEach((p,i)=>addFile(`Photo ${i+1}`,new File([p.file],`Photo ${i+1}.jpg`,{type:'image/jpeg'})));
  reallySend();
- setTimeout(()=>{sending=false;sent=false;$('#go').disabled=false;$('#go').textContent='Send my answers';
-  f.querySelectorAll('[data-n]').forEach(el=>{el.name=el.dataset.n;el.removeAttribute('data-n')});$('#brief').innerHTML='';files.innerHTML=''},15000);
 });
 addEventListener('hashchange',()=>{const on=location.hash==='#sent';document.body.classList.toggle('sent',on);if(on)showBrief()});
 }
