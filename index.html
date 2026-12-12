@@ -189,6 +189,12 @@ input:focus-visible,textarea:focus-visible,select:focus-visible,.choice input:fo
   .pics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:10px}
   .pics figure{margin:0}.pics img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:18px;display:block;background:var(--sel)}
   .pics figcaption{color:var(--soft);margin-top:6px}
+  .hands{margin:8px 0 12px}.hand{margin:10px 0 6px;font-size:14px;color:var(--soft)}
+  .nrow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+  .nrow figure{margin:0;background:var(--pill);border-radius:16px;padding:8px 2px 6px;text-align:center}
+  .nrow svg{display:block;width:100%;height:auto;max-height:130px}
+  .nrow figcaption{font-size:12px;line-height:1.3;margin-top:4px}.nrow figcaption span{display:block;color:var(--soft)}
+  .mock{font-size:12px;color:var(--soft);margin:8px 0 0}
   .brief .tip{border-left:3px solid var(--acc);padding-left:10px;color:var(--soft);font-size:14px;margin-top:26px}
   body.sent form,body.sent .hero{display:none}body.sent .done{display:block}
   </style>
@@ -245,16 +251,46 @@ $('#close').innerHTML=['Exactly like the photo','Same vibe, my own twist','Just 
 
 /* photos: compressed to JPEG so the email stays small */
 const MAX=10;let photos=[];
+/* nail mock-ups: one drawing per nail, from length, shape, colours, finish and the photo palette */
+const COLS={'baby pink':'#f8c8d8','hot pink':'#ff4fa0','pale pink':'#f6cfdc','soft pink':'#f3b8cb',pink:'#f29bbd',magenta:'#c2187a',fuchsia:'#d6249f',red:'#c8102e',cherry:'#9e1b32',burgundy:'#6d1a2b',wine:'#722f37',nude:'#e3bfae',beige:'#e8d3bd','milky white':'#f3ece6',milky:'#f3ece6',white:'#fafafa',black:'#1a1a1a',grey:'#9a9a9a',gray:'#9a9a9a','baby blue':'#a8d0f0','pale blue':'#b9dcf2','light blue':'#a9cff0',blue:'#3b6fd8',aqua:'#7fdbd3',turquoise:'#30c5b5',teal:'#1d8f8a',cobalt:'#2340a8',navy:'#1f2a5a',indigo:'#3a2f8f',purple:'#7b4bc4',lilac:'#c8a8e8',lavender:'#cbb6ec',green:'#4caf50',lime:'#a6e22e',sage:'#a7b89a',mint:'#bdf0d8',olive:'#6b7a3a',emerald:'#118a5a',yellow:'#f7d64a',orange:'#f58a3a',coral:'#ff7f6b',peach:'#ffc3a0',gold:'#d4af37',silver:'#c9ced6',brown:'#7a4a2e',chocolate:'#5a3522',mocha:'#8a6a55',taupe:'#a39080',cream:'#f6ecd9'};
+const parseCols=t=>{t=' '+String(t||'').toLowerCase()+' ';const hits=[];Object.keys(COLS).sort((a,b)=>b.length-a.length).forEach(k=>{let i=t.indexOf(k);while(i>=0){if(/[^a-z]/.test(t[i-1])&&/[^a-z]/.test(t[i+k.length])&&!hits.some(h=>i<h.i+h.k.length&&h.i<i+k.length))hits.push({i,k});i=t.indexOf(k,i+1)}});return hits.sort((a,b)=>a.i-b.i).map(h=>COLS[h.k])};
+const hexRgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const palette=cv=>{try{const s=document.createElement('canvas');s.width=s.height=32;const g=s.getContext('2d');g.drawImage(cv,0,0,32,32);const d=g.getImageData(0,0,32,32).data,B={};
+ for(let i=0;i<d.length;i+=4){const r=d[i],gg=d[i+1],b=d[i+2],mx=Math.max(r,gg,b),mn=Math.min(r,gg,b),sat=mx?(mx-mn)/mx:0;if(mx<35||(sat<.15&&mx>220))continue;const key=(r>>5)+','+(gg>>5)+','+(b>>5),o=B[key]||(B[key]={n:0,r:0,g:0,b:0,s:0});o.n++;o.r+=r;o.g+=gg;o.b+=b;o.s+=sat}
+ const all=Object.values(B).map(o=>({w:o.n*(.35+o.s/o.n),rgb:[o.r,o.g,o.b].map(v=>Math.round(v/o.n))})).sort((a,b)=>b.w-a.w),out=[];
+ for(const o of all){if(out.every(q=>Math.hypot(...q.map((v,i)=>v-o.rgb[i]))>70))out.push(o.rgb);if(out.length===3)break}
+ return out.map(c=>'#'+c.map(v=>v.toString(16).padStart(2,'0')).join(''))}catch(e){return[]}};
+const LENK={'Short':.8,'Medium':1,'Long':1.25,'Extra long':1.5};
+const nailSvg=(sp,uid)=>{const d=(tips[sp.shape]||tips.Oval)+close,k=LENK[sp.len]||1,tf=`translate(0 80) scale(1 ${k}) translate(0 -80)`,F=sp.finish||{};
+ const P=(sp.pal&&sp.pal.length?sp.pal:[sp.accent,sp.base]).concat([sp.accent,sp.base]),a=P[0],b=P[1],c3=P[2];
+ let defs=`<clipPath id="c${uid}"><path d="${d}"/></clipPath>`,fill=sp.base,under='',art='',over='';
+ if(F.ombre&&sp.art!=='french'){defs+=`<linearGradient id="g${uid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sp.accent}"/><stop offset=".85" stop-color="${sp.base}"/></linearGradient>`;fill=`url(#g${uid})`}
+ if(F.cateye)under=`<path d="M4 86 L56 6" stroke="#fff" stroke-opacity=".5" stroke-width="9"/><path d="M4 86 L56 6" stroke="#fff" stroke-opacity=".35" stroke-width="18"/>`;
+ switch(sp.art){
+  case'blobs':art=`<circle cx="22" cy="44" r="8" fill="${a}"/><circle cx="38" cy="28" r="6" fill="${b}"/><circle cx="31" cy="62" r="5.5" fill="${c3}"/><circle cx="19.5" cy="41" r="2" fill="#fff" opacity=".85"/><circle cx="36" cy="26" r="1.6" fill="#fff" opacity=".85"/><circle cx="29" cy="60" r="1.5" fill="#fff" opacity=".85"/>`;break;
+  case'swirl':art=`<path d="M2 72 C20 40 34 76 58 36" stroke="${a}" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M2 50 C22 22 36 52 58 14" stroke="${b}" stroke-width="4" fill="none" stroke-linecap="round"/>`;break;
+  case'block':art=`<rect x="0" y="-60" width="60" height="86" fill="${a}"/><circle cx="30" cy="50" r="11" fill="${b}"/><circle cx="27" cy="47" r="2.6" fill="#fff" opacity=".7"/>`;break;
+  case'dots':art=[...Array(9)].map((_,i)=>`<circle cx="${17+(i%3)*13}" cy="${20+Math.floor(i/3)*17}" r="${i%2?2.6:3.8}" fill="${[a,b,c3][i%3]}"/>`).join('');break;
+  case'wave':art=`<path d="M0 36 Q15 24 30 36 T60 36 V-60 H0Z" fill="${a}"/><path d="M0 45 Q15 33 30 45 T60 45" stroke="${b}" stroke-width="3.5" fill="none"/>`;break;
+  case'french':art=`<path d="M0 -60 H60 V30 Q30 46 0 30Z" fill="${sp.accent}"/>`;break;
+  case'line':art=`<path d="M36 74 L36 50" stroke="${sp.accent}" stroke-width="2.4" stroke-linecap="round"/><circle cx="36" cy="45" r="3.2" fill="${a}"/>`;break}
+ if(F.chrome){defs+=`<linearGradient id="h${uid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".75"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset=".7" stop-color="#fff" stop-opacity=".45"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>`;over+=`<rect x="0" y="-60" width="60" height="160" fill="url(#h${uid})"/>`}
+ if(F.glitter)over+=[...Array(26)].map((_,i)=>`<circle cx="${(i*37)%52+4}" cy="${(i*53)%80}" r="${i%3?.9:1.4}" fill="${i%2?'#fff':'#e8d38a'}" opacity=".9"/>`).join('');
+ const shine=F.matte?'':`<path d="M17 72 L17 48" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".45"/>`;
+ const gems=sp.gems?`<circle cx="23" cy="70" r="2.8" fill="#fff" stroke="#bbb" stroke-width=".6"/><circle cx="30" cy="66" r="3.4" fill="#e9f7ff" stroke="#bbb" stroke-width=".6"/><circle cx="37" cy="70" r="2.8" fill="#fff" stroke="#bbb" stroke-width=".6"/><path d="M30 60 l1 2.4 2.4 1-2.4 1-1 2.4-1-2.4-2.4-1 2.4-1z" fill="#fff"/>`:'';
+ const top=Math.round(80-86*k),VH=118-top;
+ return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 ${top} 60 ${VH}" width="60" height="${VH}"><defs>${defs}</defs><rect x="6" y="52" width="48" height="130" rx="22" fill="#f4e3dc"/><g transform="${tf}"><path d="${d}" fill="${fill}"${F.jelly?' fill-opacity=".72"':''}/><g clip-path="url(#c${uid})">${under}${art}${over}</g>${shine}${gems}<path d="${d}" fill="none" stroke="#000" stroke-opacity=".12" stroke-width=".8"/></g></svg>`};
+let NAILS=[];
 const shrink=file=>new Promise(res=>{const u=URL.createObjectURL(file),im=new Image();
  im.onload=()=>{const k=Math.min(1,1200/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);
   c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);
-  const t=document.createElement('canvas'),q=Math.min(1,480/Math.max(c.width,c.height));t.width=Math.round(c.width*q);t.height=Math.round(c.height*q);t.getContext('2d').drawImage(c,0,0,t.width,t.height);const thumb=t.toDataURL('image/jpeg',.7);
-  c.toBlob(b=>res({file:b?new File([b],`photo-${photos.length+1}.jpg`,{type:'image/jpeg'}):file,thumb}),'image/jpeg',.78)};
- im.onerror=()=>{URL.revokeObjectURL(u);res({file,thumb:''})};im.src=u});
+  const t=document.createElement('canvas'),q=Math.min(1,480/Math.max(c.width,c.height));t.width=Math.round(c.width*q);t.height=Math.round(c.height*q);t.getContext('2d').drawImage(c,0,0,t.width,t.height);const thumb=t.toDataURL('image/jpeg',.7);const pal=palette(t);
+  c.toBlob(b=>res({file:b?new File([b],`photo-${photos.length+1}.jpg`,{type:'image/jpeg'}):file,thumb,pal}),'image/jpeg',.78)};
+ im.onerror=()=>{URL.revokeObjectURL(u);res({file,thumb:'',pal:[]})};im.src=u});
 const drawThumbs=()=>{$('#thumbs').innerHTML=photos.map((p,i)=>`<div class="th"><img src="${p.url}" alt="Inspiration photo ${i+1}"><button type="button" data-i="${i}" aria-label="Remove photo ${i+1}">×</button></div>`).join('');
  $('#pnote').textContent='';$('#plabel').textContent=`Photos (${photos.length}/${MAX}) — add as many as you like, up to ${MAX}`;};
 const addFiles=async list=>{for(const f of list){if(photos.length>=MAX){$('#pnote').textContent=`That's the maximum of ${MAX} — paste any extras as links below.`;return}
- if(!f.type.startsWith('image/'))continue;const s=await shrink(f);photos.push({file:s.file,thumb:s.thumb,url:URL.createObjectURL(s.file)});drawThumbs()}};
+ if(!f.type.startsWith('image/'))continue;const s=await shrink(f);photos.push({file:s.file,thumb:s.thumb,pal:s.pal||[],url:URL.createObjectURL(s.file)});drawThumbs()}};
 $('#pick').addEventListener('change',e=>{addFiles([...e.target.files]);e.target.value=''});
 $('#thumbs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const [p]=photos.splice(+b.dataset.i,1);URL.revokeObjectURL(p.url);drawThumbs()});
 const dz=$('#drop');
@@ -298,6 +334,12 @@ const buildBrief=()=>{
   const from=hand==='Left'?leftSrc[i]:leftSrc[i];
   return `${who}: feature art based on ${from}, scaled to ${fit}${lvl>=4?'; full statement with 3D detail and gems':''}${hand==='Right'?' (pairs with left '+FING[i]+')':''}.`};
  add('Nail-by-nail design (10 nails)',[...[0,1,2,3,4].map(i=>nailLine('Left',i)),...[0,1,2,3,4].map(i=>nailLine('Right',i)),lvl<0?'':lvl===0?'Level 0: solid colour on all ten nails.':`Level ${lvl}: ${[0,1,2,3,4].filter(i=>role(i)==='feature').length*2} feature nail${lvl===1?'s':'s'}${lvl===3?', supporting detail on the rest':''}.`]);
+ {const cw=parseCols(val('cols')),ph0=(photos[0]&&photos[0].pal)||[],F={chrome:fin.some(x=>/Chrome/.test(x)),matte:fin.includes('Matte'),glitter:fin.some(x=>/Glitter/.test(x)),jelly:fin.some(x=>/Jelly/.test(x)),cateye:fin.some(x=>/Cat-eye/.test(x)),french:fin.some(x=>/French/.test(x)),ombre:fin.some(x=>/Ombr/.test(x))};
+  const bHex=cw[0]||ph0[1]||ph0[0]||'#e8c4b8',aHex=cw[1]||(cw[0]?(ph0[0]||'#ffffff'):(ph0[0]||'#f3ece6')),ARTS=['blobs','swirl','block','dots','wave'];
+  let fn=0;const left=FING.map((fg,i)=>{const r=role(i);let art='none',pi=-1;
+   if(r==='feature'){art=ARTS[fn%5];pi=nPh?fn%nPh:-1;fn++}else if(r==='support')art='line';else if(F.french)art='french';
+   return{shape:shp,len,base:bHex,accent:aHex,pal:pi>=0?(photos[pi].pal||[]):[aHex,cw[2]||bHex,bHex],art,finish:{...F,cateye:F.cateye&&r!=='feature'},gems:lvl>=4&&r==='feature',finger:fg,src:pi>=0?`Photo ${pi+1}`:'',role:r}});
+  NAILS=[...left.map(n=>({...n,hand:'Left'})),...left.map(n=>({...n,hand:'Right'}))]}
  add('Prep notes & time considerations',[
   overlay&&(/Long|Extra/.test(len)?`Discuss extensions: ${len.toLowerCase()} is unlikely with an overlay alone.`:'Discuss extensions only if needed and wanted.'),
   'Confirm existing product, removal needs, nail condition and any lifting or repairs.',
@@ -317,10 +359,12 @@ const buildBrief=()=>{
   allergy&&'Which products caused the reaction, and how severe was it?']);
  add('Anything else',[val('occ')&&`Occasion: ${val('occ')}.`,notes]);
  return S};
-const saveBrief=B=>{try{sessionStorage.setItem('nailBrief',JSON.stringify({B,pics:photos.map(p=>p.thumb)}))}catch(e){try{sessionStorage.setItem('nailBrief',JSON.stringify({B,pics:[]}))}catch(e2){}}};
+const nailFigs=()=>NAILS.map((n,i)=>({svg:nailSvg(n,'s'+i),cap:n.finger[0].toUpperCase()+n.finger.slice(1),src:n.src}));
+const saveBrief=B=>{const nails=nailFigs();try{sessionStorage.setItem('nailBrief',JSON.stringify({B,nails,pics:photos.map(p=>p.thumb)}))}catch(e){try{sessionStorage.setItem('nailBrief',JSON.stringify({B,nails,pics:[]}))}catch(e2){}}};
 const showBrief=()=>{let d;try{d=JSON.parse(sessionStorage.getItem('nailBrief')||'null')}catch(e){}
  if(!d)return;const c=$('#briefcard');c.hidden=false;
- c.innerHTML='<h3>Your appointment brief</h3>'+d.B.map(([t,l])=>`<h4${t[0]==='⚠'?' class="warn"':''}>${esc(t)}</h4><ul>${l.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`).join('')+
+ const hand=(lab,arr)=>`<p class="hand">${lab}</p><div class="nrow">${arr.map(n=>`<figure>${/^<svg /.test(n.svg)?n.svg:''}<figcaption>${esc(n.cap)}${n.src?`<span>${esc(n.src)}</span>`:''}</figcaption></figure>`).join('')}</div>`;
+ c.innerHTML='<h3>Your appointment brief</h3>'+d.B.map(([t,l])=>`<h4${t[0]==='⚠'?' class="warn"':''}>${esc(t)}</h4>${/^Nail-by-nail/.test(t)&&d.nails&&d.nails.length===10?`<div class="hands">${hand('Left hand',d.nails.slice(0,5))}${hand('Right hand',d.nails.slice(5))}<p class="mock">Illustrative mock-ups. The final design is agreed at your appointment.</p></div>`:''}<ul>${l.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`).join('')+
   (d.pics&&d.pics.length?'<h3 style="margin-top:34px">Inspiration photos</h3><div class="pics">'+d.pics.map((u,i)=>/^data:image\//.test(u)?`<figure><img src="${u}" alt="Inspiration photo ${i+1}"><figcaption>Photo ${i+1}</figcaption></figure>`:'').join('')+'</div>':'')};
 
 /* validation + send */
@@ -341,7 +385,8 @@ const MAXPX=5e6; /* well inside the iPhone canvas limit */
 const withTimeout=(pr,ms)=>Promise.race([pr,new Promise(r=>setTimeout(()=>r(null),ms))]);
 const loadImg=src=>new Promise(r=>{if(!src)return r(null);const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src});
 const rr=(x,X,Y,w,h,r)=>{x.beginPath();x.moveTo(X+r,Y);x.arcTo(X+w,Y,X+w,Y+h,r);x.arcTo(X+w,Y+h,X,Y+h,r);x.arcTo(X,Y+h,X,Y,r);x.arcTo(X,Y,X+w,Y,r);x.closePath()};
-const briefImage=async B=>{
+const briefImage=async B=>{try{const r=await drawBrief(B,true);if(r)return r}catch(e){}return drawBrief(B,false)};
+const drawBrief=async(B,withNails)=>{
  try{await withTimeout(Promise.all(['500 60px "Cormorant Garamond"','400 30px Jost','500 30px Jost'].map(q=>document.fonts.load(q))),2500)}catch(e){}
  const W=1080,P=48,CP=48,IW=W-2*P-2*CP,SERIF='"Cormorant Garamond",Georgia,serif',SANS='Jost,"Helvetica Neue",Arial,sans-serif';
  const ACC='#0fa596',INK='#111',SOFT='#666',LINE='#dcdcdc',RED='#c62828';
@@ -350,9 +395,11 @@ const briefImage=async B=>{
  const wrap=(t,font,max)=>{x.font=font;const out=[];for(const para of String(t).split('\n')){let cur='';for(const w of para.split(/\s+/)){const nv=cur?cur+' '+w:w;if(x.measureText(nv).width>max&&cur){out.push(cur);cur=w}else cur=nv}out.push(cur)}return out};
  const BODY=`400 30px ${SANS}`,LH=44,TITLE=`500 54px ${SERIF}`,TLH=58,EYE=`500 21px ${SANS}`;
  const hasWarn=B.length&&B[0][0][0]==='⚠';
- const secs=B.map(([t,l],i)=>{const warn=t[0]==='⚠',title=warn?'Allergies or sensitivities':t,tl=wrap(title,TITLE,IW),body=l.map(s=>wrap(s,BODY,IW-34)),glyph=t==='Length & shape';
-  const h=CP+28+14+tl.length*TLH+14+body.reduce((a,b)=>a+b.length*LH+8,0)+(glyph?176:0)+CP-14;
-  return{warn,tl,body,glyph,h,eye:warn?'PLEASE NOTE':`SECTION ${i+(hasWarn?0:1)}`}});
+ const nimgs=withNails&&NAILS.length===10?await Promise.all(NAILS.map((n,i)=>loadImg('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(nailSvg(n,'c'+i))))):[];
+ const NH=nimgs.length===10&&nimgs.every(Boolean)?2*(44+262)+48:0;
+ const secs=B.map(([t,l],i)=>{const warn=t[0]==='⚠',title=warn?'Allergies or sensitivities':t,tl=wrap(title,TITLE,IW),body=l.map(s=>wrap(s,BODY,IW-34)),glyph=t==='Length & shape',nails=NH&&/^Nail-by-nail/.test(t);
+  const h=CP+28+14+tl.length*TLH+14+body.reduce((a,b)=>a+b.length*LH+8,0)+(glyph?176:0)+(nails?NH:0)+CP-14;
+  return{warn,tl,body,glyph,nails,h,eye:warn?'PLEASE NOTE':`SECTION ${i+(hasWarn?0:1)}`}});
  const pics=(await Promise.all(photos.map(p=>loadImg(p.url))));
  const cellW=(IW-24)/2,cellH=Math.round(cellW*1.25),rows=Math.ceil(pics.length/2);
  const picH=pics.length?CP+28+14+TLH+24+rows*(cellH+60)+CP-30:0;
@@ -372,7 +419,16 @@ const briefImage=async B=>{
   rr(x,P,y,W-2*P,s.h,40);x.fillStyle=s.warn?'#fdf1f1':'#fff';x.fill();x.lineWidth=3;x.strokeStyle=s.warn?RED:LINE;x.stroke();
   let cy=y+CP+22;x.fillStyle=s.warn?RED:ACC;x.font=EYE;spacing('5px');x.fillText(s.eye,P+CP,cy);spacing('0px');
   cy+=14;x.fillStyle=s.warn?RED:INK;x.font=TITLE;for(const t of s.tl){cy+=TLH;x.fillText(t,P+CP,cy-10)}
-  cy+=14;x.font=BODY;
+  cy+=14;
+  if(s.nails){const cw=(W-2*P-2*CP)/5;
+   [['Left hand',0],['Right hand',5]].forEach(([lab,o])=>{x.fillStyle=SOFT;x.font=`500 24px ${SANS}`;x.fillText(lab,P+CP,cy+30);cy+=44;
+    for(let i=0;i<5;i++){const n=NAILS[o+i],gx=P+CP+i*cw;rr(x,gx+4,cy,cw-8,250,22);x.fillStyle='#f0f0f0';x.fill();
+     x.save();rr(x,gx+4,cy,cw-8,250,22);x.clip();{const im=nimgs[o+i],sc=Math.min((cw-30)/im.width,190/im.height),w=im.width*sc,h=im.height*sc;x.drawImage(im,gx+cw/2-w/2,cy+200-h,w,h)}x.restore();
+     x.fillStyle=INK;x.font=`500 22px ${SANS}`;x.textAlign='center';x.fillText(n.finger[0].toUpperCase()+n.finger.slice(1),gx+cw/2,cy+222);
+     if(n.src){x.fillStyle=SOFT;x.font=`400 18px ${SANS}`;x.fillText(n.src,gx+cw/2,cy+244)}x.textAlign='left'}
+    cy+=262});
+   x.fillStyle=SOFT;x.font=`400 20px ${SANS}`;x.fillText('Illustrative mock-ups. The final design is agreed at the appointment.',P+CP,cy+30);cy+=48}
+  x.font=BODY;
   for(const b of s.body){b.forEach((t,j)=>{cy+=LH;x.fillStyle=SOFT;if(!j)x.fillText('–',P+CP,cy-10);x.fillStyle=INK;x.fillText(t,P+CP+34,cy-10)});cy+=8}
   if(s.glyph){const L=lens.find(l=>l[0]===pick('Length')),sh=pick('Shape'),gy=cy+12,k=1.3;
    const nailAt=(gx,d,label)=>{rr(x,gx,gy,150,150,28);x.fillStyle='#f0f0f0';x.fill();x.save();x.translate(gx+36,gy+8);x.scale(k,k);x.beginPath();x.rect(0,0,60,104);x.clip();
