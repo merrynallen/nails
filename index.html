@@ -163,13 +163,13 @@ input:focus-visible,textarea:focus-visible,select:focus-visible,.choice input:fo
   <section class="sec" id="else">
     <p class="q">Question 8</p>
     <h2>Anything else</h2>
-    <p class="h">Colours, allergies, the occasion, or anything I should know.</p>
+    <p class="h">Allergies, the occasion, a theme, or anything that should shape the design.</p>
     <label class="f" for="allergy">Allergies or sensitivities <span class="opt">e.g. acrylates, gel, latex — leave blank if none</span></label>
     <input type="text" id="allergy" name="Allergies">
     <label class="f" for="occ">Occasion <span class="opt">optional</span></label>
-    <input type="text" id="occ" name="Occasion" placeholder="e.g. wedding, holiday, everyday">
+    <input type="text" id="occ" name="Occasion" placeholder="e.g. wedding, birthday, Year of the Goat, holiday">
     <label class="f" for="notes">Notes <span class="opt">optional</span></label>
-    <textarea id="notes" name="Notes"></textarea>
+    <textarea id="notes" name="Notes" placeholder="e.g. dress colour, a theme or symbol you love, work or sport that affects length"></textarea>
   </section>
 
   <style>
@@ -246,7 +246,7 @@ const row=n=>{let g='';for(let i=0;i<5;i++){const x=10+i*28,art=i<Math.min(n,5)|
 $('#tier').innerHTML=tiers.map(([n,s,e])=>`<label class="choice"><input type="radio" name="Artwork level" value="${esc(n)}"><span class="c"><b>${esc(n)}</b><span class="d">${esc(s)}</span><small>${esc(e)}</small></span></label>`).join('');
 
 $('#svc').innerHTML=['Gel polish on natural nails','BIAB / builder gel overlay','Extensions — soft gel tips','Extensions — acrylic','Extensions — hard gel / sculpted','Removal only','Classic manicure (no colour or regular polish)','Not sure — please advise'].map(v=>`<label class="choice"><input type="checkbox" data-g="svc" value="${esc(v)}"><span class="c"><b>${esc(v)}</b></span></label>`).join('')+'<input type="hidden" name="Service" id="svcv">';
-$('#fin').innerHTML=['Glossy','Matte','Chrome / pearl','Cat-eye / magnetic','Glitter / shimmer','Jelly / sheer','French tip (classic or colour)','Ombré / babyboomer'].map(v=>`<label class="choice"><input type="checkbox" data-g="fin" value="${esc(v)}"><span class="c"><b>${esc(v)}</b></span></label>`).join('');
+$('#fin').innerHTML=['Glossy','Matte','Chrome / pearl','Cat-eye / magnetic','Glitter / shimmer','Jelly / sheer','French tip (classic or colour)','Ombré / babyboomer','3D (sculpted gel, charms, studs)'].map(v=>`<label class="choice"><input type="checkbox" data-g="fin" value="${esc(v)}"><span class="c"><b>${esc(v)}</b></span></label>`).join('');
 $('#close').innerHTML=['Exactly like the photo','Same vibe, my own twist','Just a starting point — surprise me'].map(v=>radio('Follow inspo',v)).join('');
 
 /* photos: compressed to JPEG so the email stays small */
@@ -334,7 +334,7 @@ const buildBrief=()=>{
   const from=hand==='Left'?leftSrc[i]:leftSrc[i];
   return `${who}: feature art based on ${from}, scaled to ${fit}${lvl>=4?'; full statement with 3D detail and gems':''}${hand==='Right'?' (pairs with left '+FING[i]+')':''}.`};
  add('Nail-by-nail design (10 nails)',[...[0,1,2,3,4].map(i=>nailLine('Left',i)),...[0,1,2,3,4].map(i=>nailLine('Right',i)),lvl<0?'':lvl===0?'Level 0: solid colour on all ten nails.':`Level ${lvl}: ${[0,1,2,3,4].filter(i=>role(i)==='feature').length*2} feature nail${lvl===1?'s':'s'}${lvl===3?', supporting detail on the rest':''}.`]);
- {const cw=parseCols(val('cols')),ph0=(photos[0]&&photos[0].pal)||[],F={chrome:fin.some(x=>/Chrome/.test(x)),matte:fin.includes('Matte'),glitter:fin.some(x=>/Glitter/.test(x)),jelly:fin.some(x=>/Jelly/.test(x)),cateye:fin.some(x=>/Cat-eye/.test(x)),french:fin.some(x=>/French/.test(x)),ombre:fin.some(x=>/Ombr/.test(x))};
+ {const cw=parseCols(val('cols')),ph0=(photos[0]&&photos[0].pal)||[],F={chrome:fin.some(x=>/Chrome/.test(x)),matte:fin.includes('Matte'),glitter:fin.some(x=>/Glitter/.test(x)),jelly:fin.some(x=>/Jelly/.test(x)),cateye:fin.some(x=>/Cat-eye/.test(x)),french:fin.some(x=>/French/.test(x)),ombre:fin.some(x=>/Ombr/.test(x)),three:fin.some(x=>/^3D/.test(x))};
   const bHex=cw[0]||ph0[1]||ph0[0]||'#e8c4b8',aHex=cw[1]||(cw[0]?(ph0[0]||'#ffffff'):(ph0[0]||'#f3ece6')),ARTS=['blobs','swirl','block','dots','wave'];
   let fn=0;const left=FING.map((fg,i)=>{const r=role(i);let art='none',pi=-1;
    if(r==='feature'){art=ARTS[fn%5];pi=nPh?fn%nPh:-1;fn++}else if(r==='support')art='line';else if(F.french)art='french';
@@ -345,6 +345,7 @@ const buildBrief=()=>{
   'Confirm existing product, removal needs, nail condition and any lifting or repairs.',
   lvl>=3&&'Allow extra art time for layered detail, individually cured 3D work and secure gem placement.',
   fin.some(x=>/Chrome/.test(x))&&'Chrome: allow time for a no-wipe layer and powder application.',
+  fin.some(x=>/^3D/.test(x))&&'3D: allow time to sculpt and cure each raised element and to secure charms and studs.',
   fin.some(x=>/Cat-eye/.test(x))&&'Cat-eye: have the magnet ready and allow time per nail.',
   lvl>=3&&'Keep raised details proportionate and clear of edges; confirm tolerance for snagging and bulk.',
   /Stiletto|Coffin/.test(shp)&&/Long|Extra/.test(len)&&'Long pointed shapes: check lifestyle and durability expectations.']);
@@ -452,6 +453,10 @@ const drawBrief=async(B,withNails)=>{
 const MAKE_WEBHOOK='https://hook.eu1.make.com/tbidgzu3zhxso6vhgqkc3ta268ff13ph'; /* paste the Make custom webhook URL here */
 const AI_STYLE=`You are an avant-garde, editorial nail artist known for edgy, maximalist, sculptural sets. Merryn's taste (her saved references): chunky 3D gel bubbles and blobs in glossy primary or neon colours; liquid chrome and molten silver or gold frames, rings and drips; chrome studs, ball-bearings and cabochons; jelly and see-through nails with suspended foils, glitter and holographic shards; neon aura and airbrush fades; checkerboard, dalmatian and polka-dot prints; miniature 3D food and kitsch charms; cheeky hand-painted cartoon characters; swirling 3D gel ribbons and snakes; cat-eye jelly cabochons; tongue-in-cheek humour; every nail different but the set unmistakably one story.`;
 const AI_TASK=`Using the client's intake answers below AND the attached inspiration photos (Photo 1, Photo 2… in order), design an edgy, unexpected, very creative set of ten nails: not a copy of the photos but a bolder remix of their palette, textures and signature motifs, mixing at least three of: 3D sculpted elements, chrome, jelly or transparency, print, charms or studs, linework, airbrush. Respect the client's length, shape, finishes, anything to avoid and any allergy, and keep the amount of art within their booked artwork level (0 solid colour; 1 small detail on 1–2 accents; 2 art on several nails; 3 art on every nail; 4 complex sculpted full set), proposing a bolder upgrade as a question if their level is lower. Never invent client details. British English.
+
+3D FINISH: if the client ticked "3D" under Finish, every nail that carries art must include real raised 3D work (sculpted gel blobs, droplets, ribbons or flowers, 3D charms, studs or cabochons), described in each Nail-by-nail line with its size and placement, and shown as physically raised, light-catching relief in both image prompts. If their artwork level is 0 or 1, keep the 3D to what that level allows and ask in Questions to confirm whether they want to upgrade for more 3D.
+
+ANYTHING ELSE: read the Occasion, Notes and Allergies answers closely and let anything that could affect the design shape it. An event (wedding, birthday, holiday, party, photoshoot), a celebration, season or cultural theme (e.g. Chinese New Year, Year of the Goat), a dress or outfit colour, a symbol, a person or a message must be woven into the Concept, palette, motifs and the Nail-by-nail design, and carried into both image prompts. Interpret it in Merryn's style, not as a cliché (e.g. for a wedding, a ring-finger feature that still photographs well; for Year of the Goat, a witty sculpted goat or ram-horn motif with red, gold or the zodiac element's colours). Practical points (work, sport, typing, gloves, holidays in water) go into Length & shape or Prep notes. In the Anything else card, list each point the client raised and say exactly how the design responds to it.
 
 Return JSON with:
 - subject: "Full brief: <client name> – <appointment date or 'date to be confirmed'>".
