@@ -15,9 +15,10 @@ brief.json: {"client": "Name", "date": "Saturday 19 December 2026" or "",
   g, path, circle, ellipse, rect, polygon, polyline, line, defs, linearGradient, radialGradient, stop
   (no text, images or scripts). Gradients need an id; ids are made unique per nail automatically.
   "photos": ["/abs/path/Photo 1.jpg", ...]}
-Writes OUTDIR/left_hand.png, OUTDIR/right_hand.png and OUTDIR/email.html. In email.html, cid:att0 is
-left_hand.png, cid:att1 is right_hand.png and cid:att2.. are the photos in order, so attach them in that
-order, all inline. Without a valid "visual", no hand images are made and the photos start at cid:att0.
+Writes OUTDIR/left_hand.png, OUTDIR/right_hand.png, OUTDIR/nail_01.png .. nail_10.png and OUTDIR/email.html.
+Attach them inline in exactly this order: left_hand.png (cid:att0), right_hand.png (att1), nail_01..nail_10
+(att2..att11), then the photos (att12..). The printed JSON lists "attachments" in that order. Without a valid
+"visual", no design images are made and the photos start at cid:att0.
 """
 import json, sys, os, html, re
 from playwright.sync_api import sync_playwright
@@ -61,7 +62,7 @@ def clean_nail(n, i=0):
 
 vis = brief.get("visual") or {}
 nails = [clean_nail(n, i) for i, n in enumerate(vis.get("nails") or [])][:10]
-hands = []
+hands = []; closes = []
 if len(nails) == 10:
     skin = vis.get("skin") if isinstance(vis.get("skin"), list) and len(vis["skin"]) == 2 and all(isinstance(c, str) and HEX.match(c) for c in vis["skin"]) else None
     with sync_playwright() as p:
@@ -71,6 +72,12 @@ if len(nails) == 10:
             svg = pg.evaluate("([o])=>handSvg(o)", [{"hand": side, "shape": vis.get("shape"), "length": vis.get("length"), "skin": skin, "nails": part}])
             pg.set_content("<body style='margin:0'>" + svg.replace("<svg ", "<svg style='width:700px;height:auto;display:block' ", 1) + "</body>")
             path = os.path.join(out, f"{side}_hand.png"); pg.screenshot(path=path, type="png", clip={"x": 40, "y": 40, "width": 620, "height": 500}); hands.append(path)
+        pg.set_viewport_size({"width": 300, "height": 380})
+        for i, n in enumerate(nails):
+            pg.set_content("<body style='margin:0'></body>"); pg.add_script_tag(path=os.path.join(HERE, "hand.js"))
+            svg = pg.evaluate("([o])=>nailCloseSvg(o)", [{"shape": vis.get("shape"), "length": vis.get("length"), "skin": skin, "nail": n}])
+            pg.set_content("<body style='margin:0'>" + svg + "</body>")
+            path = os.path.join(out, f"nail_{i+1:02d}.png"); pg.screenshot(path=path, type="png"); closes.append(path)
         b.close()
 png = bool(hands)
 
@@ -83,9 +90,31 @@ for s in brief["sections"]:
     title = "Allergies or sensitivities" if warn else s["title"]
     if not warn: n += 1
     eye = "PLEASE NOTE" if warn else f"SECTION {n}"
-    lines = "".join(f'<tr><td valign="top" style="color:{SOFT};padding:3px 10px 3px 0;font:16px {SANS}">&ndash;</td><td style="padding:3px 0;font:16px/1.5 {SANS};color:{INK}">{e(l)}</td></tr>' for l in s.get("lines", []))
+    bullet = lambda l: (f'<tr><td valign="top" width="18" style="color:{ACC};padding:7px 8px 7px 0;font:bold 18px/1.4 {SANS}">&bull;</td>'
+                        f'<td style="padding:7px 0;font:16px/1.55 {SANS};color:{INK};border-bottom:1px solid #f0f0f0">{e(l)}</td></tr>')
+    lines = "".join(bullet(l) for l in s.get("lines", []))
     visual = ""
-    if png and s["title"].lower().startswith("nail-by-nail"):
+    if png and closes and s["title"].lower().startswith("nail-by-nail"):
+        FN = ["Left thumb","Left index","Left middle","Left ring","Left little","Right thumb","Right index","Right middle","Right ring","Right little"]
+        src = list(s.get("lines", []))
+        rows = ""
+        for i in range(10):
+            text = src[i] if i < len(src) else ""
+            m = re.match(r"\s*(left|right)\s+(thumb|index|middle|ring|little)\w*\s*[:\-–—]\s*", text, re.I)
+            if m: text = text[m.end():]
+            rows += (f'<tr><td width="132" valign="top" style="padding:12px 14px 12px 0;border-bottom:1px solid #eeeeee">'
+                     f'<img src="cid:att{i+2}" width="120" style="display:block;width:120px;height:auto;border-radius:14px" alt="{FN[i]} design"></td>'
+                     f'<td valign="top" style="padding:12px 0;border-bottom:1px solid #eeeeee"><p style="margin:0 0 4px;font:600 12px {SANS};letter-spacing:2px;color:{ACC}">{FN[i].upper()}</p>'
+                     f'<p style="margin:0;font:15px/1.55 {SANS};color:{INK}">{e(text)}</p></td></tr>')
+        extra = "".join(bullet(l) for l in src[10:])
+        img = lambda cid, lab: (f'<p style="margin:10px 0 4px;font:14px {SANS};color:{SOFT}">{lab}</p>'
+                  f'<img src="cid:{cid}" width="100%" style="display:block;width:100%;max-width:560px;height:auto;border:0;border-radius:16px" alt="{lab} design">')
+        visual = (img("att0", "Left hand") + img("att1", "Right hand") +
+                  f'<p style="margin:8px 0 6px;font:12px {SANS};color:{SOFT}">Illustrated mock-ups of the proposed design. The final design is agreed at the appointment.</p>'
+                  f'<table role="presentation" width="100%" cellpadding="0" cellspacing="0">{rows}</table>' +
+                  (f'<table role="presentation" cellpadding="0" cellspacing="0">{extra}</table>' if extra else ""))
+        lines = ""
+    elif png and s["title"].lower().startswith("nail-by-nail"):
         img = lambda cid, lab: (f'<p style="margin:10px 0 4px;font:14px {SANS};color:{SOFT}">{lab}</p>'
                   f'<img src="cid:{cid}" width="100%" style="display:block;width:100%;max-width:560px;height:auto;border:0;border-radius:16px" alt="{lab} design">')
         visual = (img("att0", "Left hand") + img("att1", "Right hand") +
@@ -96,7 +125,7 @@ for s in brief["sections"]:
 <table role="presentation" cellpadding="0" cellspacing="0">{lines}</table></td></tr></table></td></tr>''')
 photos = brief.get("photos") or []
 if photos:
-    cells = "".join(f'<td width="50%" valign="top" style="padding:6px"><img src="cid:att{i+2 if png else i}" width="100%" style="display:block;width:100%;height:auto;border-radius:16px" alt="Photo {i+1}"><p style="margin:6px 0 0;font:14px {SANS};color:{SOFT}">Photo {i+1}</p></td>' + ("</tr><tr>" if i % 2 == 1 else "") for i in range(len(photos)))
+    cells = "".join(f'<td width="50%" valign="top" style="padding:6px"><img src="cid:att{i+12 if png else i}" width="100%" style="display:block;width:100%;height:auto;border-radius:16px" alt="Photo {i+1}"><p style="margin:6px 0 0;font:14px {SANS};color:{SOFT}">Photo {i+1}</p></td>' + ("</tr><tr>" if i % 2 == 1 else "") for i in range(len(photos)))
     cards.append(f'''<tr><td style="padding:0 0 14px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:2px solid {LINE};border-radius:22px"><tr><td style="padding:22px 18px">
 <p style="margin:0 0 4px 6px;font:600 12px {SANS};letter-spacing:3px;color:{ACC}">INSPIRATION</p><p style="margin:0 0 8px 6px;font:28px {SERIF};color:{INK}">Inspiration photos</p>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>{cells}</tr></table></td></tr></table></td></tr>''')
@@ -111,4 +140,4 @@ doc = f'''<!DOCTYPE html><html><body style="margin:0;background:#ffffff">
 <tr><td align="center" style="padding:4px 0 26px;font:12px {SANS};color:{SOFT}">Written by Claude from the intake form and inspiration photos</td></tr>
 </table></td></tr></table></body></html>'''
 open(os.path.join(out, "email.html"), "w", encoding="utf-8").write(doc)
-print(json.dumps({"hand_images": hands, "email_html": os.path.join(out, "email.html"), "photos": photos}))
+print(json.dumps({"attachments": hands + closes + photos, "hand_images": hands, "nail_images": closes, "email_html": os.path.join(out, "email.html"), "photos": photos}))

@@ -53,3 +53,16 @@ function handSvg(o){UID=0;const skin=o.skin||['#c98d72','#efc4aa'],left=o.hand!=
  body+='</g>';
  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1100" width="1000" height="1100"><defs>${defs}</defs>${body}</svg>`}
 window.handSvg=handSvg;
+/* One nail close-up: a single finger, centred, nail fully in frame. */
+function nailCloseSvg(o){UID=500;const skin=o.skin||['#c98d72','#efc4aa'],n=o.nail||{},w=150,s=(w*.76)/40,k=LK[o.length]||1,t0=TIPTOP[o.shape]??8;
+ const topLocal=-52*s+w*.08+(80-(80-t0)*k)*s,ty=34-topLocal,g=nailGroup(n,o.shape,o.length);
+ return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 380" width="300" height="380"><defs>${g.defs}
+ <linearGradient id="sk1" x1="0" x2="1"><stop offset="0" stop-color="${skin[0]}"/><stop offset=".45" stop-color="${skin[1]}"/><stop offset=".6" stop-color="${skin[1]}"/><stop offset="1" stop-color="${skin[0]}"/></linearGradient>
+ <radialGradient id="bg1" cx=".5" cy=".3" r=".9"><stop offset="0" stop-color="#fbfaf8"/><stop offset="1" stop-color="#d9d4ce"/></radialGradient>
+ <filter id="sh1" x="-40%" y="-10%" width="180%" height="130%"><feGaussianBlur in="SourceAlpha" stdDeviation="10"/><feOffset dx="6" dy="12"/><feComponentTransfer><feFuncA type="linear" slope=".3"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+ <rect width="300" height="380" fill="url(#bg1)"/><g filter="url(#sh1)"><g transform="translate(150 ${ty})">
+ <rect x="${-w/2}" y="0" width="${w}" height="700" rx="${w/2}" fill="url(#sk1)"/>
+ <path d="M${-w*.28} ${w*2.1} q${w*.28} ${w*.12} ${w*.56} 0" stroke="#a86a52" stroke-opacity=".35" stroke-width="2.5" fill="none"/>
+ <g transform="translate(${-30*s} ${-52*s+w*.08}) scale(${s})">${g.body}</g></g></g></svg>`}
+window.nailCloseSvg=nailCloseSvg;
+
